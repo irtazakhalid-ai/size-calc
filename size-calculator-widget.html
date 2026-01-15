@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Size Calculator - Compression Shirts</title>
+    <style>
+        /* ========================================
+           WIDGET STYLING - Mobile-First Design
+        ======================================== */
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        .size-calculator-widget {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            max-width: 500px;
+            margin: 0 auto;
+            padding: 20px;
+            background: #ffffff;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .calculator-header {
+            text-align: center;
+            margin-bottom: 24px;
+        }
+
+        .calculator-title {
+            font-size: 24px;
+            font-weight: 700;
+            color: #1a1a1a;
+            margin-bottom: 8px;
+        }
+
+        .calculator-subtitle {
+            font-size: 14px;
+            color: #666;
+            line-height: 1.5;
+        }
+
+        .calculator-form {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .form-label {
+            font-size: 14px;
+            font-weight: 600;
+            color: #333;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .form-input,
+        .form-select {
+            width: 100%;
+            padding: 12px 16px;
+            font-size: 16px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            background: #fff;
+            transition: border-color 0.3s ease;
+            -webkit-appearance: none;
+            -moz-appearance: none;
+            appearance: none;
+        }
+
+        .form-input:focus,
+        .form-select:focus {
+            outline: none;
+            border-color: #2563eb;
+        }
+
+        .form-input.error,
+        .form-select.error {
+            border-color: #dc2626;
+        }
+
+        .form-select {
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='%23666' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: left 12px center;
+            background-size: 20px;
+            padding-left: 40px;
+        }
+
+        .error-message {
+            font-size: 12px;
+            color: #dc2626;
+            display: none;
+            margin-top: -2px;
+        }
+
+        .error-message.show {
+            display: block;
+        }
+
+        .calculate-button {
+            width: 100%;
+            padding: 14px 24px;
+            font-size: 16px;
+            font-weight: 600;
+            color: #fff;
+            background: #2563eb;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background 0.3s ease, transform 0.1s ease;
+            margin-top: 8px;
+        }
+
+        .calculate-button:hover {
+            background: #1d4ed8;
+        }
+
+        .calculate-button:active {
+            transform: scale(0.98);
+        }
+
+        .calculate-button:disabled {
+            background: #94a3b8;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .result-container {
+            margin-top: 24px;
+            padding: 20px;
+            background: #f0f9ff;
+            border: 2px solid #2563eb;
+            border-radius: 12px;
+            text-align: center;
+            display: none;
+        }
+
+        .result-container.show {
+            display: block;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .result-label {
+            font-size: 14px;
+            color: #1e40af;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .result-size {
+            font-size: 48px;
+            font-weight: 800;
+            color: #2563eb;
+            line-height: 1;
+            margin-bottom: 12px;
+        }
+
+        .result-description {
+            font-size: 14px;
+            color: #475569;
+            line-height: 1.6;
+        }
+
+        .size-guide-link {
+            margin-top: 16px;
+            text-align: center;
+        }
+
+        .size-guide-link a {
+            font-size: 14px;
+            color: #2563eb;
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        .size-guide-link a:hover {
+            text-decoration: underline;
+        }
+
+        /* Tablet and Desktop */
+        @media (min-width: 768px) {
+            .size-calculator-widget {
+                padding: 32px;
+            }
+
+            .calculator-title {
+                font-size: 28px;
+            }
+
+            .calculator-subtitle {
+                font-size: 15px;
+            }
+        }
+
+        /* LTR Support */
+        [dir="ltr"] .form-select {
+            background-position: right 12px center;
+            padding-left: 16px;
+            padding-right: 40px;
+        }
+    </style>
+</head>
+<body>
+    <div class="size-calculator-widget">
+        <!-- Header -->
+        <div class="calculator-header">
+            <h2 class="calculator-title">حاسبة المقاس المثالي</h2>
+            <p class="calculator-subtitle">احصل على المقاس المناسب بناءً على قياساتك الدقيقة</p>
+        </div>
+
+        <!-- Calculator Form -->
+        <form class="calculator-form" id="sizeCalculatorForm">
+            <!-- Chest Measurement -->
+            <div class="form-group">
+                <label class="form-label" for="chest">
+                    محيط الصدر (سم)
+                </label>
+                <input
+                    type="number"
+                    id="chest"
+                    class="form-input"
+                    placeholder="مثال: 95"
+                    min="70"
+                    max="150"
+                    step="0.5"
+                    required
+                >
+                <span class="error-message" id="chestError">الرجاء إدخال قياس صحيح (70-150 سم)</span>
+            </div>
+
+            <!-- Height -->
+            <div class="form-group">
+                <label class="form-label" for="height">
+                    الطول (سم)
+                </label>
+                <input
+                    type="number"
+                    id="height"
+                    class="form-input"
+                    placeholder="مثال: 175"
+                    min="150"
+                    max="210"
+                    step="0.5"
+                    required
+                >
+                <span class="error-message" id="heightError">الرجاء إدخال طول صحيح (150-210 سم)</span>
+            </div>
+
+            <!-- Weight -->
+            <div class="form-group">
+                <label class="form-label" for="weight">
+                    الوزن (كجم)
+                </label>
+                <input
+                    type="number"
+                    id="weight"
+                    class="form-input"
+                    placeholder="مثال: 75"
+                    min="40"
+                    max="200"
+                    step="0.5"
+                    required
+                >
+                <span class="error-message" id="weightError">الرجاء إدخال وزن صحيح (40-200 كجم)</span>
+            </div>
+
+            <!-- Body Type -->
+            <div class="form-group">
+                <label class="form-label" for="bodyType">
+                    شكل الجسم
+                </label>
+                <select id="bodyType" class="form-select" required>
+                    <option value="">اختر شكل جسمك</option>
+                    <option value="chest">صدر عريض (رياضي)</option>
+                    <option value="belly">بطن بارز</option>
+                    <option value="balanced">متوازن</option>
+                </select>
+                <span class="error-message" id="bodyTypeError">الرجاء اختيار شكل الجسم</span>
+            </div>
+
+            <!-- Submit Button -->
+            <button type="submit" class="calculate-button">احسب مقاسي</button>
+        </form>
+
+        <!-- Result Display -->
+        <div class="result-container" id="resultContainer">
+            <div class="result-label">المقاس الموصى به لك</div>
+            <div class="result-size" id="resultSize">-</div>
+            <div class="result-description" id="resultDescription">-</div>
+        </div>
+
+        <!-- Size Guide Link -->
+        <div class="size-guide-link">
+            <a href="#size-guide">عرض جدول المقاسات الكامل</a>
+        </div>
+    </div>
+
+    <script>
+        // ========================================
+        // SIZE CALCULATOR CONFIGURATION
+        // ========================================
+        // STORE OWNERS: Edit this section to customize sizing rules
+
+        const SIZING_CONFIG = {
+            // ===== PRIMARY SIZE RANGES (Based on Chest Measurement) =====
+            // These are the main chest measurements for each size
+            // Format: [minChest, maxChest]
+            chestRanges: {
+                'S': [84, 91],      // Small: 84-91 cm
+                'M': [92, 99],      // Medium: 92-99 cm
+                'L': [100, 107],    // Large: 100-107 cm
+                'XL': [108, 115],   // Extra Large: 108-115 cm
+                'XXL': [116, 123],  // 2X Large: 116-123 cm
+                'XXXL': [124, 135]  // 3X Large: 124-135 cm
+            },
+
+            // ===== HEIGHT ADJUSTMENT RULES =====
+            // If customer is taller/shorter than average, we may adjust size
+            heightAdjustment: {
+                veryShort: 165,     // Below this = consider sizing down
+                veryTall: 185       // Above this = consider sizing up
+            },
+
+            // ===== WEIGHT ADJUSTMENT RULES =====
+            // Weight relative to height helps determine if customer needs size adjustment
+            // BMI is calculated as: weight(kg) / (height(m) * height(m))
+            bmiThresholds: {
+                underweight: 18.5,  // Below this = may need smaller size
+                normal: 25,         // 18.5-25 = normal range
+                overweight: 30      // Above 30 = may need larger size
+            },
+
+            // ===== BODY TYPE ADJUSTMENTS =====
+            // How much to adjust size based on body type (in cm equivalents)
+            bodyTypeAdjustment: {
+                chest: 2,       // Chest-dominant: +2cm adjustment (size up tendency)
+                belly: 3,       // Belly-dominant: +3cm adjustment (size up more)
+                balanced: 0     // Balanced: no adjustment
+            },
+
+            // ===== SIZE DESCRIPTIONS =====
+            // Friendly descriptions shown to customers for each size
+            sizeDescriptions: {
+                'S': 'مناسب للبنية النحيفة إلى المتوسطة',
+                'M': 'مناسب للبنية المتوسطة',
+                'L': 'مناسب للبنية المتوسطة إلى الممتلئة',
+                'XL': 'مناسب للبنية الممتلئة',
+                'XXL': 'مناسب للبنية الضخمة',
+                'XXXL': 'مناسب للبنية الضخمة جداً'
+            }
+        };
+
+        // ========================================
+        // SIZING ALGORITHM
+        // ========================================
+        // This function calculates the recommended size
+
+        function calculateSize(chest, height, weight, bodyType) {
+            // STEP 1: Calculate BMI for weight analysis
+            const heightInMeters = height / 100;
+            const bmi = weight / (heightInMeters * heightInMeters);
+
+            // STEP 2: Apply body type adjustment to chest measurement
+            // This simulates how different body types affect fit
+            let adjustedChest = chest + SIZING_CONFIG.bodyTypeAdjustment[bodyType];
+
+            // STEP 3: Apply height adjustments
+            // Very tall people may need to size up for length
+            // Very short people may need to size down
+            if (height > SIZING_CONFIG.heightAdjustment.veryTall) {
+                adjustedChest += 2; // Add 2cm equivalent (nudge toward larger size)
+            } else if (height < SIZING_CONFIG.heightAdjustment.veryShort) {
+                adjustedChest -= 2; // Subtract 2cm equivalent (nudge toward smaller size)
+            }
+
+            // STEP 4: Apply weight/BMI adjustments
+            // High BMI suggests customer carries more mass = may need roomier fit
+            if (bmi > SIZING_CONFIG.bmiThresholds.overweight) {
+                adjustedChest += 2; // Size up tendency for higher BMI
+            } else if (bmi < SIZING_CONFIG.bmiThresholds.underweight) {
+                adjustedChest -= 1; // Size down tendency for lower BMI
+            }
+
+            // STEP 5: Find the best matching size from our ranges
+            let recommendedSize = null;
+            let bestMatch = Infinity;
+
+            // Loop through each size and find the best fit
+            for (const [size, [minChest, maxChest]] of Object.entries(SIZING_CONFIG.chestRanges)) {
+                // Check if adjusted chest falls within this size range
+                if (adjustedChest >= minChest && adjustedChest <= maxChest) {
+                    recommendedSize = size;
+                    break; // Perfect match found
+                }
+
+                // If no perfect match, find the closest range
+                const midPoint = (minChest + maxChest) / 2;
+                const distance = Math.abs(adjustedChest - midPoint);
+
+                if (distance < bestMatch) {
+                    bestMatch = distance;
+                    recommendedSize = size;
+                }
+            }
+
+            // STEP 6: Return the size and description
+            return {
+                size: recommendedSize,
+                description: SIZING_CONFIG.sizeDescriptions[recommendedSize]
+            };
+        }
+
+        // ========================================
+        // FORM VALIDATION
+        // ========================================
+
+        function validateInput(input, min, max, errorElement) {
+            const value = parseFloat(input.value);
+
+            if (!input.value || isNaN(value) || value < min || value > max) {
+                input.classList.add('error');
+                errorElement.classList.add('show');
+                return false;
+            } else {
+                input.classList.remove('error');
+                errorElement.classList.remove('show');
+                return true;
+            }
+        }
+
+        function validateSelect(select, errorElement) {
+            if (!select.value) {
+                select.classList.add('error');
+                errorElement.classList.add('show');
+                return false;
+            } else {
+                select.classList.remove('error');
+                errorElement.classList.remove('show');
+                return true;
+            }
+        }
+
+        // ========================================
+        // EVENT HANDLERS
+        // ========================================
+
+        document.addEventListener('DOMContentLoaded', function() {
+            const form = document.getElementById('sizeCalculatorForm');
+            const chestInput = document.getElementById('chest');
+            const heightInput = document.getElementById('height');
+            const weightInput = document.getElementById('weight');
+            const bodyTypeSelect = document.getElementById('bodyType');
+            const resultContainer = document.getElementById('resultContainer');
+            const resultSize = document.getElementById('resultSize');
+            const resultDescription = document.getElementById('resultDescription');
+
+            // Real-time validation on input
+            chestInput.addEventListener('input', function() {
+                validateInput(this, 70, 150, document.getElementById('chestError'));
+            });
+
+            heightInput.addEventListener('input', function() {
+                validateInput(this, 150, 210, document.getElementById('heightError'));
+            });
+
+            weightInput.addEventListener('input', function() {
+                validateInput(this, 40, 200, document.getElementById('weightError'));
+            });
+
+            bodyTypeSelect.addEventListener('change', function() {
+                validateSelect(this, document.getElementById('bodyTypeError'));
+            });
+
+            // Form submission
+            form.addEventListener('submit', function(e) {
+                e.preventDefault();
+
+                // Validate all inputs
+                const isChestValid = validateInput(chestInput, 70, 150, document.getElementById('chestError'));
+                const isHeightValid = validateInput(heightInput, 150, 210, document.getElementById('heightError'));
+                const isWeightValid = validateInput(weightInput, 40, 200, document.getElementById('weightError'));
+                const isBodyTypeValid = validateSelect(bodyTypeSelect, document.getElementById('bodyTypeError'));
+
+                // If all valid, calculate size
+                if (isChestValid && isHeightValid && isWeightValid && isBodyTypeValid) {
+                    const chest = parseFloat(chestInput.value);
+                    const height = parseFloat(heightInput.value);
+                    const weight = parseFloat(weightInput.value);
+                    const bodyType = bodyTypeSelect.value;
+
+                    // Calculate the recommended size
+                    const result = calculateSize(chest, height, weight, bodyType);
+
+                    // Display the result
+                    resultSize.textContent = result.size;
+                    resultDescription.textContent = result.description;
+                    resultContainer.classList.add('show');
+
+                    // Scroll to result (smooth)
+                    setTimeout(() => {
+                        resultContainer.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                    }, 100);
+                }
+            });
+        });
+    </script>
+</body>
+</html>
